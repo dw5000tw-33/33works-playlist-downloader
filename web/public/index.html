@@ -2,40 +2,67 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="33 Works Playlist Downloader — download an entire YouTube playlist as one ZIP for your editing workflow.">
+  <meta name="description" content="33 Works Playlist Downloader — preview and download an entire YouTube playlist to your computer.">
   <title>系列影片下載器｜33 Works</title>
   <style>
-    :root{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:#12364c;background:#f4f8fa}
-    *{box-sizing:border-box}body{margin:0}header{padding:22px max(24px,calc((100vw - 980px)/2));font-weight:800;color:#12364c;background:white;border-bottom:1px solid #e8e9ef;display:flex;justify-content:space-between;align-items:center}
-    header a{color:inherit;text-decoration:none}header button{border:1px solid #cadce5;border-radius:30px;background:#fff;color:#12364c;padding:9px 16px;font-weight:700;cursor:pointer}
-    main{max-width:850px;margin:70px auto 30px;padding:0 20px;text-align:center}h1{font-size:clamp(32px,5vw,54px);margin:0 0 12px}p{color:#5e697d;line-height:1.75}
-    form{display:flex;gap:8px;padding:9px;background:white;border:1px solid #d9dce6;border-radius:18px;box-shadow:0 14px 35px #26324a12;margin:32px auto 18px}
-    input{flex:1;min-width:0;border:0;outline:0;padding:15px;font-size:16px}form button,.download{border:0;background:#ef8b54;color:#173247;padding:15px 28px;border-radius:12px;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none}
-    button:disabled{opacity:.55;cursor:wait}.card{text-align:left;background:white;border:1px solid #e5e7ed;border-radius:16px;padding:22px;margin-top:30px}
-    .card h2{margin:0 0 10px;font-size:20px}.small{font-size:14px}.download{display:inline-block;margin-top:10px}#result{min-height:32px}
-    @media(max-width:600px){main{margin-top:55px}form{flex-direction:column}form button{width:100%}}
+    :root{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:#17394e;background:#edf2f6}
+    *{box-sizing:border-box}body{margin:0}header{height:76px;padding:0 32px;font-weight:800;color:#fff;background:#123e64;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 18px #082a4230}
+    header a{color:inherit;text-decoration:none;font-size:21px}header button{border:1px solid #8daec3;border-radius:8px;background:#fff;color:#12364c;padding:9px 16px;font-weight:700;cursor:pointer}
+    main{max-width:1480px;margin:0 auto;padding:30px}h1{font-size:clamp(26px,3vw,38px);margin:0 0 5px}p{color:#5e697d;line-height:1.65}
+    .workspace{display:grid;grid-template-columns:minmax(320px,1.1fr) minmax(360px,1fr);gap:22px;margin-top:24px}
+    .panel,.card{background:#fff;border:1px solid #d8e3ea;border-radius:14px;padding:23px;box-shadow:0 5px 20px #264c5b0b;text-align:left}
+    .panel h2{font-size:19px;margin:0 0 16px}.panel h3{font-size:15px;margin:23px 0 10px;color:#49677b}
+    form{display:flex;gap:9px;margin:0 0 14px}input{flex:1;min-width:0;border:1px solid #cbdbe4;border-radius:9px;padding:12px;font-size:15px}
+    button{border:1px solid #bdcfda;background:#f7fbfd;color:#194767;padding:11px 16px;border-radius:9px;font-weight:700;cursor:pointer}
+    button:hover{background:#eaf3f8}form button,#submit{background:#e98753;color:#183747;border:0}form button:hover,#submit:hover{background:#ffad7c}
+    button:disabled{opacity:.55;cursor:wait}.small{font-size:13px;margin:12px 0}#folder{word-break:break-all;background:#f3f7fa;border-radius:8px;padding:12px;margin:10px 0}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}.list{height:420px;overflow:auto;border:1px solid #e0e8ee;border-radius:9px;background:#f9fbfc}
+    .list-row{display:flex;gap:12px;padding:11px 13px;border-bottom:1px solid #e4edf1;align-items:center}.list-row:last-child{border-bottom:0}
+    .number{flex:none;color:#25738c;font-weight:800;font-size:13px;width:32px}.item-title{overflow-wrap:anywhere;font-size:14px}
+    .empty{display:grid;place-items:center;min-height:280px;color:#8297a4;text-align:center;padding:20px}
+    #result{min-height:70px;white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f8fa;border-radius:9px;padding:15px;line-height:1.7;font-size:14px}
+    progress{width:100%;height:15px;margin:7px 0 3px;accent-color:#26809b}.muted{color:#648092}
+    .foot{margin:22px 0 0;font-size:13px;color:#607784}
+    @media(max-width:850px){main{padding:18px}.workspace{grid-template-columns:1fr}.list{height:260px}header{padding:0 18px}header a{font-size:17px}}
+    @media(max-width:550px){form{flex-direction:column}form button{width:100%}}
   </style>
 </head>
 <body><header><a href="/">33 Works ｜ Playlist Downloader</a><button id="language" type="button" aria-label="Switch language">English</button></header><main>
-  <h1 data-i18n="headline">一個連結，下載整個系列</h1>
-  <p data-i18n="intro">貼上 YouTube 播放清單網址，整個系列下載到你的電腦。省下逐支下載的時間，把心力留給創作。</p>
-  <div class="card"><strong data-i18n="saveTo">儲存位置</strong><p id="folder">影片</p><button id="choose" type="button" data-i18n="choose">選擇資料夾</button> <button id="open" type="button" data-i18n="open">開啟資料夾</button> <button id="quit" type="button" data-i18n="quit">結束工具</button></div>
-  <form id="form"><input id="url" type="url" required placeholder="貼上含 list= 的播放清單網址" aria-label="YouTube playlist URL"><button id="submit" data-i18n="submit">下載整個系列 →</button></form>
-  <p class="small" data-i18n="limit">一次貼一份播放清單。影片直接存到你選擇的資料夾；下次再執行會略過已下載的影片。</p>
-  <div id="result" role="status" aria-live="polite"></div>
-  <section class="card"><h2 data-i18n="howTitle">三步驟開始</h2><p data-i18n="how">① 在 YouTube 複製播放清單網址　② 選擇影片儲存資料夾　③ 貼上網址開始下載。影片會保留標題與來源資料。</p></section>
-  <p class="small" data-i18n="rights">請只下載你有權使用的影片。部分影片可能因權限或平台限制無法取得；ZIP 會收錄成功下載的項目。</p>
+  <h1 data-i18n="headline">系列影片下載面板</h1>
+  <p data-i18n="intro">貼上播放清單連結，確認系列內容，再下載到自己的電腦。</p>
+  <div class="workspace">
+    <section class="panel"><h2 data-i18n="listHeading">① 播放清單與影片預覽</h2>
+      <form id="form"><input id="url" type="url" required placeholder="貼上含 list= 的播放清單網址" aria-label="YouTube playlist URL"><button id="preview" type="button" data-i18n="preview">讀取清單</button></form>
+      <p id="playlist-title" class="muted" data-i18n="emptyTitle">尚未讀取播放清單</p>
+      <div id="video-list" class="list"><div class="empty" data-i18n="emptyList">貼上連結並按「讀取清單」，影片將顯示在這裡。</div></div>
+      <p class="small" data-i18n="previewNote">預覽最多顯示前 100 部；下載時會處理整份播放清單。</p>
+    </section>
+    <section class="panel"><h2 data-i18n="downloadHeading">② 儲存與下載</h2>
+      <strong data-i18n="saveTo">儲存位置</strong><p id="folder">影片</p>
+      <div class="actions"><button id="choose" type="button" data-i18n="choose">選擇資料夾</button><button id="open" type="button" data-i18n="open">開啟資料夾</button></div>
+      <h3 data-i18n="progressHeading">下載進度</h3><progress id="progress" max="100" value="0"></progress>
+      <div id="result" role="status" aria-live="polite"></div>
+      <div class="actions" style="margin-top:18px"><button id="submit" type="submit" form="form" data-i18n="submit">下載整個系列 →</button><button id="quit" type="button" data-i18n="quit">結束工具</button></div>
+      <p class="small" data-i18n="limit">影片直接存到你選擇的資料夾；下次再執行會略過已下載影片。</p>
+    </section>
+  </div>
+  <p class="foot" data-i18n="rights">請只下載你有權使用的影片。部分影片可能因權限或平台限制無法取得；已完成的影片仍會保留。</p>
 </main><script>
 const messages={zh:{headline:'一個連結，下載整個系列',intro:'貼上 YouTube 播放清單網址，整個系列下載到你的電腦。省下逐支下載的時間，把心力留給創作。',submit:'下載整個系列 →',limit:'一次貼一份播放清單。影片直接存到你選擇的資料夾；下次再執行會略過已下載的影片。',saveTo:'儲存位置',choose:'選擇資料夾',open:'開啟資料夾',quit:'結束工具',closed:'工具已結束，可以關閉此頁面。',howTitle:'三步驟開始',how:'① 在 YouTube 複製播放清單網址　② 選擇影片儲存資料夾　③ 貼上網址開始下載。影片會保留標題與來源資料。',rights:'請只下載你有權使用的影片。部分影片可能因權限或平台限制無法取得；已完成的影片仍會保留。',placeholder:'貼上含 list= 的播放清單網址',creating:'正在建立下載工作…',error:'無法開始',expired:'工作已過期',ready:'資料夾裡目前有 {n} 部影片。',working:'正在下載清單'},en:{headline:'One link. The whole video series.',intro:'Paste a YouTube playlist link and download the whole series to your computer. Spend less time downloading video by video and more time creating.',submit:'Download the series →',limit:'One playlist per run. Videos are saved to your chosen folder; later runs skip videos already downloaded.',saveTo:'Save to',choose:'Choose folder',open:'Open folder',quit:'Exit tool',closed:'The tool has closed. You can close this page.',howTitle:'Get started in three steps',how:'① Copy a YouTube playlist link ② Choose a folder on your computer ③ Paste the link and start downloading. Titles and source details are included.',rights:'Only download videos you have permission to use. Some may be unavailable due to access or platform limits; completed videos remain on your computer.',placeholder:'Paste a playlist URL containing list=',creating:'Starting your download…',error:'Could not start',expired:'Job expired',ready:'{n} videos are in this folder.',working:'Downloading playlist'}};
+Object.assign(messages.zh,{headline:'系列影片下載面板',intro:'貼上播放清單連結，確認系列內容，再下載到自己的電腦。',listHeading:'① 播放清單與影片預覽',downloadHeading:'② 儲存與下載',emptyTitle:'尚未讀取播放清單',emptyList:'貼上連結並按「讀取清單」，影片將顯示在這裡。',preview:'讀取清單',previewNote:'預覽最多顯示前 100 部；下載時會處理整份播放清單。',progressHeading:'下載進度',previewing:'正在讀取播放清單…',previewCount:'顯示 {n} 部影片'});
+Object.assign(messages.en,{headline:'Playlist download dashboard',intro:'Paste a playlist link, review its videos, and download them to your own computer.',listHeading:'① Playlist and video preview',downloadHeading:'② Save and download',emptyTitle:'No playlist loaded',emptyList:'Paste a link and select Preview playlist to see the videos here.',preview:'Preview playlist',previewNote:'The preview shows up to 100 videos; downloading processes the full playlist.',progressHeading:'Download progress',previewing:'Loading playlist…',previewCount:'Showing {n} videos'});
 let lang=(navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en';
-const form=document.querySelector('#form'),out=document.querySelector('#result'),button=document.querySelector('#submit'),language=document.querySelector('#language');
+const form=document.querySelector('#form'),out=document.querySelector('#result'),button=document.querySelector('#submit'),previewButton=document.querySelector('#preview'),language=document.querySelector('#language');
 function t(key){return messages[lang][key]}
 function render(){document.documentElement.lang=lang==='zh'?'zh-Hant':'en';document.querySelectorAll('[data-i18n]').forEach(node=>node.textContent=t(node.dataset.i18n));document.querySelector('#url').placeholder=t('placeholder');language.textContent=lang==='zh'?'English':'繁體中文';document.title=(lang==='zh'?'系列影片下載器':'Playlist Downloader')+' | 33 Works'}
 language.addEventListener('click',()=>{lang=lang==='zh'?'en':'zh';render()});render();
 function show(message){out.textContent=message}
+let previewData=null,previewUrl='';
+function renderPreview(){const list=document.querySelector('#video-list');list.replaceChildren();if(!previewData){const empty=document.createElement('div');empty.className='empty';empty.textContent=t('emptyList');list.append(empty);document.querySelector('#playlist-title').textContent=t('emptyTitle');return}document.querySelector('#playlist-title').textContent=previewData.title+' · '+t('previewCount').replace('{n}',previewData.entries.length);previewData.entries.forEach((item,index)=>{const row=document.createElement('div');row.className='list-row';const number=document.createElement('span');number.className='number';number.textContent=String(index+1).padStart(2,'0');const title=document.createElement('span');title.className='item-title';title.textContent=item.title;row.append(number,title);list.append(row)})}
 const key='__LOCAL_KEY__';
 async function api(path,options={}){const response=await fetch(path,{...options,headers:{'X-33Works-Key':key,...(options.headers||{})}});const data=await response.json();if(!response.ok)throw Error(data.detail||t('error'));return data}
-async function refresh(){try{const job=await api('/api/jobs');document.querySelector('#folder').textContent=job.folder;if(job.status==='running'){button.disabled=true;show(t('working')+' · '+(job.total||'…')+' · '+(job.last_line||'…'));setTimeout(refresh,1800)}else{button.disabled=false;if(job.status==='done')show(t('ready').replace('{n}',job.downloaded)+' '+job.status_text);else if(job.status==='failed')show(job.status_text)}}catch(error){show(error.message);button.disabled=false}}
+async function refresh(){try{const job=await api('/api/jobs');document.querySelector('#folder').textContent=job.folder;const bar=document.querySelector('#progress');if(job.status==='running'){button.disabled=true;bar.value=job.total?Math.min(99,Math.round((job.activity/job.total)*100)):0;show(t('working')+' · '+(job.total?job.activity+' / '+job.total:'…')+'\n'+(job.last_line||'…'));setTimeout(refresh,1800)}else{button.disabled=false;if(job.status==='done'){bar.value=100;show(t('ready').replace('{n}',job.downloaded)+' '+job.status_text)}else if(job.status==='failed')show(job.status_text)}}catch(error){show(error.message);button.disabled=false}}
+previewButton.addEventListener('click',async()=>{if(!form.reportValidity())return;previewButton.disabled=true;show(t('previewing'));try{const url=document.querySelector('#url').value;previewData=await api('/api/preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});previewUrl=url;renderPreview();show(t('previewCount').replace('{n}',previewData.entries.length))}catch(error){show(error.message)}finally{previewButton.disabled=false}});
 document.querySelector('#choose').addEventListener('click',async()=>{try{document.querySelector('#folder').textContent=(await api('/api/folder',{method:'POST'})).folder}catch(error){show(error.message)}});
 document.querySelector('#open').addEventListener('click',async()=>{try{await api('/api/open-folder',{method:'POST'})}catch(error){show(error.message)}});
 document.querySelector('#quit').addEventListener('click',async()=>{try{await api('/api/quit',{method:'POST'});show(t('closed'));button.disabled=true}catch(error){show(error.message)}});
@@ -46,4 +73,5 @@ form.addEventListener('submit',async e=>{
     await api('/api/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:document.querySelector('#url').value})});refresh();
   }catch(error){show(error.message);button.disabled=false}
 });
+language.addEventListener('click',renderPreview);
 </script></body></html>
