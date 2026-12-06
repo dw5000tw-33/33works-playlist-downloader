@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>系列影片下載器｜33 Works</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:#202a3b;background:#f7f8fb}
+    *{box-sizing:border-box}body{margin:0}header{padding:22px max(24px,calc((100vw - 980px)/2));font-weight:800;color:#9d3d55;background:white;border-bottom:1px solid #e8e9ef}
+    main{max-width:850px;margin:95px auto 30px;padding:0 20px;text-align:center}h1{font-size:clamp(32px,5vw,54px);margin:0 0 12px}p{color:#5e697d;line-height:1.75}
+    form{display:flex;gap:8px;padding:9px;background:white;border:1px solid #d9dce6;border-radius:18px;box-shadow:0 14px 35px #26324a12;margin:32px auto 18px}
+    input{flex:1;min-width:0;border:0;outline:0;padding:15px;font-size:16px}button,.download{border:0;background:#b14662;color:white;padding:15px 28px;border-radius:12px;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none}
+    button:disabled{opacity:.55;cursor:wait}.card{text-align:left;background:white;border:1px solid #e5e7ed;border-radius:16px;padding:22px;margin-top:30px}
+    .card h2{margin:0 0 10px;font-size:20px}.small{font-size:14px}.download{display:inline-block;margin-top:10px}#result{min-height:32px}
+    @media(max-width:600px){main{margin-top:55px}form{flex-direction:column}button{width:100%}}
+  </style>
+</head>
+<body><header>33 Works ｜ 系列影片下載器</header><main>
+  <h1>一個連結，下載整個系列</h1>
+  <p>貼上 YouTube 播放清單網址，網站會將系列影片整理並打包成 ZIP，方便交給本機 AI 剪輯。</p>
+  <form id="form"><input id="url" type="url" required placeholder="貼上含 list= 的播放清單網址" aria-label="YouTube 播放清單網址"><button id="submit">開始處理 →</button></form>
+  <p class="small">支援單一播放清單，最多 100 部影片、整批 8 GB。網站同時只處理一份清單，完成後請在一小時內下載。僅使用你有權下載與剪輯的影片。</p>
+  <div id="result" role="status" aria-live="polite"></div>
+  <section class="card"><h2>使用方式</h2><p>① 在 YouTube 開啟播放清單並複製網址　② 貼上網址、等待處理　③ 下載 ZIP 並解壓縮到剪輯電腦。影片會保留標題與來源資料，已壓縮的影片不再額外重新壓縮。</p></section>
+</main><script>
+const form=document.querySelector('#form'),out=document.querySelector('#result'),button=document.querySelector('#submit');
+function show(message){out.textContent=message}
+form.addEventListener('submit',async e=>{
+  e.preventDefault();button.disabled=true;show('正在建立下載工作…');
+  try{
+    const response=await fetch('/api/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:document.querySelector('#url').value})});
+    const data=await response.json();if(!response.ok)throw Error(data.detail||'無法開始');
+    const poll=async()=>{
+      try{
+        const res=await fetch('/api/jobs/'+encodeURIComponent(data.id));const job=await res.json();if(!res.ok)throw Error(job.detail||'工作已過期');
+        if(job.status==='ready'){
+          out.replaceChildren(document.createTextNode(`${job.status_text}，共取得 ${job.downloaded} 部影片。 `));
+          const link=document.createElement('a');link.className='download';link.href='/api/jobs/'+encodeURIComponent(data.id)+'/download';link.textContent='下載整批 ZIP';out.append(link);button.disabled=false;return;
+        }
+        if(job.status==='failed')throw Error(job.status_text);
+        show(`${job.status_text}｜清單 ${job.total||'讀取中'} 部｜${job.last_line||'請稍候'}`);
+        setTimeout(poll,2500);
+      }catch(error){show(error.message);button.disabled=false}
+    };poll();
+  }catch(error){show(error.message);button.disabled=false}
+});
+</script></body></html>
