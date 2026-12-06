@@ -10,6 +10,7 @@ import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from datetime import datetime
 from urllib.parse import parse_qs, urlparse
 
 
@@ -28,10 +29,32 @@ def playlist_url(raw: str) -> str:
 
 
 DEFAULT_FOLDER = Path.home() / "Videos" / "33Works Playlists"
+DATA_DIR = (Path.home() / "AppData" / "Local" / "33WorksPlaylistDownloader") if sys.platform == "win32" else (Path.home() / ".local" / "share" / "33WorksPlaylistDownloader")
+DATA_FILE = DATA_DIR / "state.json"
+
+
+def load_saved() -> dict:
+    try:
+        saved = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+        return saved if isinstance(saved, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+saved = load_saved()
 secret = secrets.token_urlsafe(32)
-state = {"status": "idle", "folder": str(DEFAULT_FOLDER), "total": 0,
+state = {"status": "idle", "folder": saved.get("folder", str(DEFAULT_FOLDER)), "total": 0,
          "downloaded": 0, "activity": 0, "last_line": "", "status_text": ""}
+history = saved.get("history", []) if isinstance(saved.get("history", []), list) else []
+preview_titles: dict[str, str] = {}
 lock = threading.Lock()
+
+
+def save_history() -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    temporary = DATA_FILE.with_suffix(".tmp")
+    temporary.write_text(json.dumps({"folder": state["folder"], "history": history[:20]}, ensure_ascii=False, indent=2), encoding="utf-8")
+    temporary.replace(DATA_FILE)
 
 
 def do_download(url: str, folder: Path) -> None:
@@ -105,9 +128,19 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
+        elif self.path == "/assets/logo.webp":
+            data = (asset_dir() / "logo.webp").read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/webp")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
         elif self.path == "/api/jobs" and self.authorized():
             with lock:
                 self.reply(200, state.copy())
+        elif self.path == "/api/history" and self.authorized():
+            with lock:
+                self.reply(200, {"items": history[:10]})
         else:
             self.reply(404, {"detail": "找不到頁面"})
 
@@ -131,6 +164,7 @@ class Handler(BaseHTTPRequestHandler):
             if choice:
                 with lock:
                     state["folder"] = choice
+                    save_history()
             self.reply(200, {"folder": state["folder"]})
             return
         if self.path == "/api/preview":
@@ -148,6 +182,7 @@ class Handler(BaseHTTPRequestHandler):
                 if result.returncode:
                     raise ValueError("無法讀取此播放清單，請確認影片為公開且網址正確。")
                 info = json.loads(result.stdout)
+                preview_titles[url] = str(info.get("title") or "Playlist")[:180]
                 entries = [{"title": str(item.get("title") or item.get("id") or "Video")[:180],
                             "duration": item.get("duration")}
                            for item in info.get("entries", []) if item]
@@ -186,6 +221,10 @@ class Handler(BaseHTTPRequestHandler):
                     self.reply(409, {"detail": "已有清單下載中，請等待完成。"})
                     return
                 folder = Path(state["folder"])
+                entry = {"title": preview_titles.get(url, "Playlist"), "url": url,
+                         "folder": str(folder), "date": datetime.now().strftime("%Y-%m-%d %H:%M")}
+                history[:] = [entry] + [item for item in history if item.get("url") != url][:19]
+                save_history()
                 state.update(status="running", status_text="準備下載", total=0,
                              activity=0, downloaded=0, last_line="")
             threading.Thread(target=do_download, args=(url, folder), daemon=True).start()
