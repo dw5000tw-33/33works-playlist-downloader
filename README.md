@@ -4,11 +4,12 @@
 
 ## 使用方式
 
-1. 在區長的 Windows 電腦安裝 [Python 3](https://www.python.org/downloads/windows/)；安裝時啟用 Python Launcher (`py`)。
-2. 下載本專案 ZIP 並解壓縮；雙擊 `install.bat` 安裝 [yt-dlp](https://github.com/yt-dlp/yt-dlp)。
-3. 建議再安裝 [ffmpeg](https://ffmpeg.org/download.html) 並加入 PATH，以合併高畫質影片與音訊。沒有 ffmpeg 時，部分影片可能只能取得單一格式或合併失敗。
-4. 雙擊 `start.bat`，每行貼一個播放清單網址，選擇儲存位置，再按「開始批次下載」。
-5. 從輸出資料夾讀取影片供 AI 剪輯。每部影片旁的 `.info.json` 保存來源資料；`downloaded.txt` 用來避免重複下載。請勿刪掉它。
+1. 到專案的 **Actions → Build Windows downloader**，開啟最近一次成功執行的紀錄，下載 `Windows-見證影片下載器` 成品並解壓縮。GitHub 可能要求先登入才能下載 Actions 成品。
+2. 把解壓縮後的三個 `.exe` 放在同一個資料夾。雙擊 `TestimonyPlaylistDownloader.exe`。
+3. 每行貼一個播放清單網址，選擇儲存位置，再按「開始批次下載」。
+4. 從輸出資料夾讀取影片供 AI 剪輯。每部影片旁的 `.info.json` 保存來源資料；`downloaded.txt` 用來避免重複下載。請勿刪掉它。
+
+如需從原始碼執行：安裝 [Python 3](https://www.python.org/downloads/windows/)（含 Python Launcher），下載專案 ZIP 並解壓縮，先雙擊 `install.bat`，再雙擊 `start.bat`。高畫質音畫合併須將 [ffmpeg](https://ffmpeg.org/download.html) 放在程式旁或加入 PATH；Actions 成品已包含它。
 
 例如「病得醫治見証」：
 
