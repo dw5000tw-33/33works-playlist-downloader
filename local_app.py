@@ -2,14 +2,11 @@
 from __future__ import annotations
 
 import json
-import os
 import re
 import secrets
-import shutil
 import subprocess
 import sys
 import threading
-import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -17,11 +14,7 @@ from urllib.parse import parse_qs, urlparse
 
 
 def asset_dir() -> Path:
-    return Path(getattr(sys, "_MEIPASS", Path(__file__).parent)) / "web" / "public"
-
-
-def binary_dir() -> Path:
-    return Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).parent
+    return Path(__file__).parent / "web" / "public"
 
 
 def playlist_url(raw: str) -> str:
@@ -44,12 +37,12 @@ lock = threading.Lock()
 def do_download(url: str, folder: Path) -> None:
     try:
         folder.mkdir(parents=True, exist_ok=True)
-        executable = binary_dir() / ("yt-dlp.exe" if os.name == "nt" else "yt-dlp")
-        command = [str(executable)] if executable.is_file() else [sys.executable, "-m", "yt_dlp"]
-        command += [
+        import imageio_ffmpeg
+        command = [sys.executable, "-m", "yt_dlp",
             "--yes-playlist", "--ignore-errors", "--continue", "--no-overwrites", "--newline",
             "--download-archive", str(folder / "downloaded.txt"), "--write-info-json",
-            "--restrict-filenames", "--windows-filenames", "--ffmpeg-location", str(binary_dir()),
+            "--restrict-filenames", "--windows-filenames",
+            "--ffmpeg-location", imageio_ffmpeg.get_ffmpeg_exe(),
             "-P", str(folder),
             "-o", "%(playlist_title|Playlist)s/%(playlist_index|0)03d_%(title).100s_[%(id)s].%(ext)s",
             "-f", "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b",
@@ -150,8 +143,12 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/open-folder":
             folder = Path(state["folder"])
             folder.mkdir(parents=True, exist_ok=True)
-            if os.name == "nt":
+            if sys.platform == "win32":
                 subprocess.Popen(["explorer", str(folder)])
+            elif sys.platform == "darwin":
+                subprocess.Popen(["open", str(folder)])
+            else:
+                subprocess.Popen(["xdg-open", str(folder)])
             self.reply(200, {"folder": str(folder)})
             return
         if self.path != "/api/jobs":
