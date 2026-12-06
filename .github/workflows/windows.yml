@@ -1,0 +1,31 @@
+name: Build Windows downloader
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install build tools
+        run: python -m pip install pyinstaller imageio-ffmpeg
+      - name: Package application
+        run: pyinstaller --onefile --windowed --name TestimonyPlaylistDownloader app.py
+      - name: Add official downloader and FFmpeg
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force package | Out-Null
+          Copy-Item dist/TestimonyPlaylistDownloader.exe package/
+          Invoke-WebRequest https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe -OutFile package/yt-dlp.exe
+          python -c "import imageio_ffmpeg, shutil; shutil.copy2(imageio_ffmpeg.get_ffmpeg_exe(), 'package/ffmpeg.exe')"
+          Copy-Item README.md package/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-見證影片下載器
+          path: package/
