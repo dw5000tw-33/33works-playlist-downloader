@@ -19,6 +19,8 @@ One link, the whole video series. Run the tool on your own computer, open its bi
 
 4. 瀏覽器會開啟本機工作面板。貼上含 `list=` 的播放清單網址，按「讀取清單」預覽影片標題；選擇儲存資料夾後按「下載整個系列」。面板右側顯示進度，左側顯示清單，適合直接錄製操作示範。用完請點「結束工具」。下次執行相同清單會略過已下載影片。
 
+面板會在這台電腦記住最近使用的播放清單、當時的儲存資料夾與日期；點選紀錄可帶回清單網址。紀錄保存在使用者電腦，不會上傳到 GitHub。面板下方提供免費使用說明、LINE 官方回饋入口與自由支持連結。
+
 這個頁面只在你的電腦啟動，不是公開網站；影片也直接儲存在你的電腦。`requirements.txt` 會安裝 yt-dlp 與所需的 FFmpeg 套件；首次安裝需要網路。請不要只下載單獨的 `.py`，操作頁面的 HTML 也必須一起保留。
 
 ## English instructions
@@ -29,6 +31,8 @@ One link, the whole video series. Run the tool on your own computer, open its bi
 4. In the local dashboard, paste a playlist URL containing `list=`, select **Preview playlist**, choose a save folder, then select **Download the series**. The playlist stays visible beside the download progress. Use **Exit tool** when finished.
 
 The tool downloads to your own computer. A later run skips videos already recorded in `downloaded.txt`. Some videos may be unavailable due to access or format restrictions.
+
+Recent playlists, save locations and dates are stored on your computer. The dashboard also offers feedback and optional support links; the tool remains free to use.
 
 例如「病得醫治見証」：
 
