@@ -1,0 +1,179 @@
+"""Open the 33 Works playlist downloader in a local browser, with local downloads."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+
+def asset_dir() -> Path:
+    return Path(getattr(sys, "_MEIPASS", Path(__file__).parent)) / "web" / "public"
+
+
+def binary_dir() -> Path:
+    return Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).parent
+
+
+def playlist_url(raw: str) -> str:
+    parsed = urlparse(raw.strip())
+    if parsed.scheme != "https" or parsed.hostname not in {"youtube.com", "www.youtube.com", "m.youtube.com"}:
+        raise ValueError("請貼上 YouTube 播放清單網址。")
+    ids = parse_qs(parsed.query).get("list", [])
+    if len(ids) != 1 or not re.fullmatch(r"[A-Za-z0-9_-]+", ids[0]):
+        raise ValueError("網址需要包含有效的 list= 播放清單 ID。")
+    return "https://www.youtube.com/playlist?list=" + ids[0]
+
+
+DEFAULT_FOLDER = Path.home() / "Videos" / "33Works Playlists"
+secret = secrets.token_urlsafe(32)
+state = {"status": "idle", "folder": str(DEFAULT_FOLDER), "total": 0,
+         "downloaded": 0, "activity": 0, "last_line": "", "status_text": ""}
+lock = threading.Lock()
+
+
+def do_download(url: str, folder: Path) -> None:
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        executable = binary_dir() / ("yt-dlp.exe" if os.name == "nt" else "yt-dlp")
+        command = [str(executable)] if executable.is_file() else [sys.executable, "-m", "yt_dlp"]
+        command += [
+            "--yes-playlist", "--ignore-errors", "--continue", "--no-overwrites", "--newline",
+            "--download-archive", str(folder / "downloaded.txt"), "--write-info-json",
+            "--restrict-filenames", "--windows-filenames", "--ffmpeg-location", str(binary_dir()),
+            "-P", str(folder),
+            "-o", "%(playlist_title|Playlist)s/%(playlist_index|0)03d_%(title).100s_[%(id)s].%(ext)s",
+            "-f", "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b",
+            "--merge-output-format", "mp4", url,
+        ]
+        with lock:
+            state.update(status_text="下載中", last_line="正在讀取播放清單…")
+        process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                   text=True, encoding="utf-8", errors="replace",
+                                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        assert process.stdout is not None
+        for line in process.stdout:
+            line = line.strip()
+            with lock:
+                state["last_line"] = line[:250]
+                if "Downloading item " in line:
+                    match = re.search(r"Downloading item (\d+) of (\d+)", line)
+                    if match:
+                        state["activity"], state["total"] = map(int, match.groups())
+        code = process.wait()
+        videos = sum(1 for p in folder.rglob("*") if p.suffix.lower() in {".mp4", ".mkv", ".webm"})
+        with lock:
+            state.update(status="done" if videos else "failed", downloaded=videos,
+                         status_text=("下載完成" if code == 0 else "部分影片未能下載；已完成的檔案仍在資料夾") if videos else "沒有成功下載影片，請檢查播放清單及下載訊息")
+    except Exception as exc:
+        with lock:
+            state.update(status="failed", status_text=f"下載失敗：{str(exc)[:150]}")
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *_args) -> None:
+        pass
+
+    def reply(self, code: int, data: dict) -> None:
+        payload = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def authorized(self) -> bool:
+        # Requests from a different website cannot supply this per-launch key.
+        host = self.headers.get("Host", "")
+        origin = self.headers.get("Origin", "")
+        return (host == f"127.0.0.1:{self.server.server_port}"
+                and (not origin or origin == f"http://{host}")
+                and self.headers.get("X-33Works-Key") == secret)
+
+    def do_GET(self) -> None:
+        if self.path == "/":
+            html = (asset_dir() / "index.html").read_text(encoding="utf-8")
+            html = html.replace("__LOCAL_KEY__", secret)
+            data = html.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+        elif self.path == "/api/jobs" and self.authorized():
+            with lock:
+                self.reply(200, state.copy())
+        else:
+            self.reply(404, {"detail": "找不到頁面"})
+
+    def do_POST(self) -> None:
+        if not self.authorized():
+            self.reply(403, {"detail": "未授權的本機請求"})
+            return
+        if self.path == "/api/folder":
+            import tkinter as tk
+            from tkinter import filedialog
+            root = tk.Tk()
+            root.withdraw()
+            root.attributes("-topmost", True)
+            try:
+                choice = filedialog.askdirectory(title="選擇影片儲存資料夾", initialdir=str(Path.home()))
+            finally:
+                root.destroy()
+            if choice:
+                with lock:
+                    state["folder"] = choice
+            self.reply(200, {"folder": state["folder"]})
+            return
+        if self.path == "/api/open-folder":
+            folder = Path(state["folder"])
+            folder.mkdir(parents=True, exist_ok=True)
+            if os.name == "nt":
+                subprocess.Popen(["explorer", str(folder)])
+            self.reply(200, {"folder": str(folder)})
+            return
+        if self.path != "/api/jobs":
+            self.reply(404, {"detail": "找不到頁面"})
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if length > 4096 or length < 2:
+                raise ValueError("連結過長或內容為空。")
+            url = playlist_url(json.loads(self.rfile.read(length))["url"])
+            with lock:
+                if state["status"] == "running":
+                    self.reply(409, {"detail": "已有清單下載中，請等待完成。"})
+                    return
+                folder = Path(state["folder"])
+                state.update(status="running", status_text="準備下載", total=0,
+                             activity=0, downloaded=0, last_line="")
+            threading.Thread(target=do_download, args=(url, folder), daemon=True).start()
+            self.reply(200, {"status": "running"})
+        except (ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
+            self.reply(400, {"detail": str(exc)})
+
+
+def main() -> None:
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    url = f"http://127.0.0.1:{server.server_port}/"
+    threading.Timer(0.7, lambda: webbrowser.open(url)).start()
+    try:
+        server.serve_forever()
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()
