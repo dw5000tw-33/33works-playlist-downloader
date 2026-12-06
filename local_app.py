@@ -133,6 +133,28 @@ class Handler(BaseHTTPRequestHandler):
                     state["folder"] = choice
             self.reply(200, {"folder": state["folder"]})
             return
+        if self.path == "/api/preview":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 2 <= length <= 4096:
+                    raise ValueError("連結過長或內容為空。")
+                url = playlist_url(json.loads(self.rfile.read(length))["url"])
+                result = subprocess.run(
+                    [sys.executable, "-m", "yt_dlp", "--flat-playlist", "--playlist-end", "100",
+                     "--dump-single-json", "--no-warnings", url],
+                    capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
+                if result.returncode:
+                    raise ValueError("無法讀取此播放清單，請確認影片為公開且網址正確。")
+                info = json.loads(result.stdout)
+                entries = [{"title": str(item.get("title") or item.get("id") or "Video")[:180],
+                            "duration": item.get("duration")}
+                           for item in info.get("entries", []) if item]
+                self.reply(200, {"title": str(info.get("title") or "Playlist")[:180], "entries": entries})
+            except (ValueError, KeyError, TypeError, json.JSONDecodeError, subprocess.TimeoutExpired) as exc:
+                self.reply(400, {"detail": str(exc) or "播放清單讀取逾時"})
+            return
         if self.path == "/api/quit":
             if state["status"] == "running":
                 self.reply(409, {"detail": "請等待清單下載完成後再結束工具。"})
