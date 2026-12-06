@@ -27,5 +27,5 @@ jobs:
           Copy-Item README.md package/
       - uses: actions/upload-artifact@v4
         with:
-          name: Windows-見證影片下載器
+          name: Windows-33Works-Playlist-Downloader
           path: package/
