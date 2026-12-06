@@ -17,7 +17,7 @@ One link, the whole video series. Run the tool on your own computer, open its bi
    py -3 local_app.py
    ```
 
-4. 瀏覽器會開啟本機頁面。選擇儲存資料夾，貼上含 `list=` 的播放清單網址，按「下載整個系列」。用完請點「結束工具」。下次執行相同清單會略過已下載影片。
+4. 瀏覽器會開啟本機工作面板。貼上含 `list=` 的播放清單網址，按「讀取清單」預覽影片標題；選擇儲存資料夾後按「下載整個系列」。面板右側顯示進度，左側顯示清單，適合直接錄製操作示範。用完請點「結束工具」。下次執行相同清單會略過已下載影片。
 
 這個頁面只在你的電腦啟動，不是公開網站；影片也直接儲存在你的電腦。`requirements.txt` 會安裝 yt-dlp 與所需的 FFmpeg 套件；首次安裝需要網路。請不要只下載單獨的 `.py`，操作頁面的 HTML 也必須一起保留。
 
@@ -26,7 +26,7 @@ One link, the whole video series. Run the tool on your own computer, open its bi
 1. Install [Python 3](https://www.python.org/downloads/windows/) and enable **Add Python to PATH**.
 2. Download this repository with **Code → Download ZIP**, then extract it. Keep `local_app.py` and `web/public/index.html` in their original locations.
 3. Open PowerShell in the extracted folder. Run `py -3 -m pip install -r requirements.txt`, then `py -3 local_app.py`.
-4. In the local browser page, choose a folder, paste a playlist URL containing `list=`, and select **Download the series**. Use **Exit tool** when finished.
+4. In the local dashboard, paste a playlist URL containing `list=`, select **Preview playlist**, choose a save folder, then select **Download the series**. The playlist stays visible beside the download progress. Use **Exit tool** when finished.
 
 The tool downloads to your own computer. A later run skips videos already recorded in `downloaded.txt`. Some videos may be unavailable due to access or format restrictions.
 
