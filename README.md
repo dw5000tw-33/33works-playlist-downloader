@@ -4,25 +4,31 @@
 
 One link, the whole video series. Run the tool on your own computer, open its bilingual page in your browser, paste a YouTube playlist URL, and save videos locally.
 
-> **Project status / 專案狀態：** The browser-based local Windows tool is being packaged; **a real playlist download has not yet been verified**. 本機網頁版正在打包；尚未完成實際清單下載驗證。
+> **Project status / 專案狀態：** Python source is available. The local page and API have passed basic checks; **a real playlist download has not yet been verified**. Python 原始碼已提供，本機頁面與操作接口通過基本檢查；尚未完成實際播放清單下載驗證。
 
-## 使用者下載方式 / For Windows users
+## Windows 使用方式
 
-1. 到 **Actions → Build Windows downloader** 找到成功的執行紀錄，下載成品並解壓縮。
-2. 將三個 `.exe` 放在同一個資料夾，雙擊 `33WorksPlaylistDownloader.exe`；工具會在瀏覽器開啟**本機頁面**。
-3. 選資料夾，貼上整個播放清單的網址，按「下載整個系列」。影片由你的電腦下載，保留在你選的資料夾；下次同清單會略過完成的影片。
+1. 安裝 [Python 3](https://www.python.org/downloads/windows/)；安裝時勾選「Add Python to PATH」。
+2. 在 GitHub 專案點 **Code → Download ZIP**，解壓縮到電腦。**請保留 `local_app.py` 與 `web/public/index.html` 的資料夾結構。**
+3. 在解壓後的資料夾開啟 PowerShell，依序執行：
 
-English: download the Windows bundle from Actions, extract all three `.exe` files together, and open `33WorksPlaylistDownloader.exe`. A local browser page opens; choose a folder, paste a playlist URL, and start downloading.
+   ```powershell
+   py -3 -m pip install -r requirements.txt
+   py -3 local_app.py
+   ```
 
-## 公開伺服器原型（暫不部署）
+4. 瀏覽器會開啟本機頁面。選擇儲存資料夾，貼上含 `list=` 的播放清單網址，按「下載整個系列」。用完請點「結束工具」。下次執行相同清單會略過已下載影片。
 
-`web/server.py` 與 Dockerfile 是早期由伺服器下載並提供 ZIP 的原型，**不作為目前產品使用，也不部署**。目前主要產品是 `local_app.py`：頁面雖在瀏覽器顯示，下載仍完全由使用者自己的電腦進行。GitHub Pages 只能放靜態頁面，無法完成下載工作。
+這個頁面只在你的電腦啟動，不是公開網站；影片也直接儲存在你的電腦。`requirements.txt` 會安裝 yt-dlp 與所需的 FFmpeg 套件；首次安裝需要網路。請不要只下載單獨的 `.py`，操作頁面的 HTML 也必須一起保留。
 
-開發者若要從原始碼啟動目前的本機網頁：安裝 Python 3 與 yt-dlp，備妥 ffmpeg，執行 `python local_app.py`。公開伺服器原型不能直接用於正式網站，還需要處理容量、流量、配額與防濫用。
+## English instructions
 
-## 舊版桌面視窗（保留原始碼）
+1. Install [Python 3](https://www.python.org/downloads/windows/) and enable **Add Python to PATH**.
+2. Download this repository with **Code → Download ZIP**, then extract it. Keep `local_app.py` and `web/public/index.html` in their original locations.
+3. Open PowerShell in the extracted folder. Run `py -3 -m pip install -r requirements.txt`, then `py -3 local_app.py`.
+4. In the local browser page, choose a folder, paste a playlist URL containing `list=`, and select **Download the series**. Use **Exit tool** when finished.
 
-`app.py` 是最初的視窗版原型；正式方向改為本機瀏覽器操作頁面。
+The tool downloads to your own computer. A later run skips videos already recorded in `downloaded.txt`. Some videos may be unavailable due to access or format restrictions.
 
 例如「病得醫治見証」：
 
