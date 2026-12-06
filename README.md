@@ -1,34 +1,31 @@
 # 33 Works Playlist Downloader｜系列影片下載器
 
-一個連結，下載整個系列。貼上 YouTube 播放清單網址，取得打包好的影片 ZIP，方便將素材帶進本機剪輯流程。支援繁體中文與英文介面。這個工具面向一般使用者，並不限於教會見證影片。
+一個連結，下載整個系列。工具在自己的電腦開啟中英雙語操作頁面；貼上 YouTube 播放清單網址，影片直接儲存在本機資料夾，方便剪輯。
 
-One link, the whole video series. Paste a YouTube playlist URL and receive the available videos in a ZIP for your local editing workflow. The interface supports Traditional Chinese and English.
+One link, the whole video series. Run the tool on your own computer, open its bilingual page in your browser, paste a YouTube playlist URL, and save videos locally.
 
-> **Project status / 專案狀態：** The Windows desktop bundle has been built. The web version is source code ready for hosting; **it is not live yet and a real playlist download has not been verified**. Windows 桌面版已打包；網頁版尚未上線，也尚未完成實際清單下載驗證。
+> **Project status / 專案狀態：** The browser-based local Windows tool is being packaged; **a real playlist download has not yet been verified**. 本機網頁版正在打包；尚未完成實際清單下載驗證。
 
-## 網頁版（開發中）
+## 使用者下載方式 / For Windows users
 
-`web/` 是「貼上一個播放清單，取得整批 ZIP」的網站原型。它包含中英雙語網頁、Python 下載服務及 Dockerfile；需要有足夠磁碟空間、網路流量與可持續運行的主機。**尚未部署為公開網站，也尚未完成真實播放清單下載測試**。GitHub Pages 只能放靜態頁面，無法完成影片抓取與打包。
+1. 到 **Actions → Build Windows downloader** 找到成功的執行紀錄，下載成品並解壓縮。
+2. 將三個 `.exe` 放在同一個資料夾，雙擊 `33WorksPlaylistDownloader.exe`；工具會在瀏覽器開啟**本機頁面**。
+3. 選資料夾，貼上整個播放清單的網址，按「下載整個系列」。影片由你的電腦下載，保留在你選的資料夾；下次同清單會略過完成的影片。
 
-本機開發：`pip install -r web/requirements.txt`，安裝 ffmpeg 後，在 `web/` 執行 `uvicorn server:app --reload`，開啟 `http://127.0.0.1:8000`。公開部署前須評估 8 GB 單次下載造成的儲存與流量成本，並增設使用者配額、防濫用、工作持久化及錯誤回報。
+English: download the Windows bundle from Actions, extract all three `.exe` files together, and open `33WorksPlaylistDownloader.exe`. A local browser page opens; choose a folder, paste a playlist URL, and start downloading.
 
-English: install `web/requirements.txt` and ffmpeg, run `uvicorn server:app --reload` from `web/`, then visit `http://127.0.0.1:8000`. A public deployment requires adequate storage, bandwidth, quotas and abuse controls. Do not deploy this prototype to a shared production server as-is.
+## 公開伺服器原型（暫不部署）
 
-## Windows 桌面版（已打包，保留）
+`web/server.py` 與 Dockerfile 是早期由伺服器下載並提供 ZIP 的原型，**不作為目前產品使用，也不部署**。目前主要產品是 `local_app.py`：頁面雖在瀏覽器顯示，下載仍完全由使用者自己的電腦進行。GitHub Pages 只能放靜態頁面，無法完成下載工作。
 
-供已取得影片使用許可的同工，在 Windows 電腦上把 YouTube 播放清單下載成可供本機 AI 剪輯的素材。程式碼可以放在 GitHub，下載的影片留在電腦的儲存資料夾。
+開發者若要從原始碼啟動目前的本機網頁：安裝 Python 3 與 yt-dlp，備妥 ffmpeg，執行 `python local_app.py`。公開伺服器原型不能直接用於正式網站，還需要處理容量、流量、配額與防濫用。
 
-## 使用方式
+## 舊版桌面視窗（保留原始碼）
 
-1. 到專案的 **Actions → Build Windows downloader**，開啟最近一次成功執行的紀錄，下載 `Windows-見證影片下載器` 成品並解壓縮。GitHub 可能要求先登入才能下載 Actions 成品。
-2. 把解壓縮後的三個 `.exe` 放在同一個資料夾。雙擊 `TestimonyPlaylistDownloader.exe`。
-3. 每行貼一個播放清單網址，選擇儲存位置，再按「開始批次下載」。
-4. 從輸出資料夾讀取影片供 AI 剪輯。每部影片旁的 `.info.json` 保存來源資料；`downloaded.txt` 用來避免重複下載。請勿刪掉它。
-
-如需從原始碼執行：安裝 [Python 3](https://www.python.org/downloads/windows/)（含 Python Launcher），下載專案 ZIP 並解壓縮，先雙擊 `install.bat`，再雙擊 `start.bat`。高畫質音畫合併須將 [ffmpeg](https://ffmpeg.org/download.html) 放在程式旁或加入 PATH；Actions 成品已包含它。
+`app.py` 是最初的視窗版原型；正式方向改為本機瀏覽器操作頁面。
 
 例如「病得醫治見証」：
 
 `https://www.youtube.com/playlist?list=PLIj_LnxugHQ6HhUwjavneA7aKOzUGvLlS`
 
-原始網址若為 `watch?v=...&list=...` 也能貼入，程式會擷取整個播放清單。下載可能受影片是否公開、網路連線、YouTube 限制及可用格式影響。先用一個清單測試，確認影片可播放且 AI 工具能讀取後再擴大使用。影片含見證者肖像及敘述時，請依教會取得的授權範圍剪輯與發布。
+原始網址若為 `watch?v=...&list=...` 也能貼入，程式會擷取整個播放清單。下載可能受影片是否公開、網路連線、YouTube 限制及可用格式影響。請先用一個清單測試，確認影片可播放且剪輯工具能讀取後再擴大使用；僅下載有權使用的影片。
