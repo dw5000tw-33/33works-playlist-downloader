@@ -1,10 +1,18 @@
-# 見證影片播放清單下載器
+# 33 Works Playlist Downloader｜系列影片下載器
+
+一個連結，下載整個系列。貼上 YouTube 播放清單網址，取得打包好的影片 ZIP，方便將素材帶進本機剪輯流程。支援繁體中文與英文介面。這個工具面向一般使用者，並不限於教會見證影片。
+
+One link, the whole video series. Paste a YouTube playlist URL and receive the available videos in a ZIP for your local editing workflow. The interface supports Traditional Chinese and English.
+
+> **Project status / 專案狀態：** The Windows desktop bundle has been built. The web version is source code ready for hosting; **it is not live yet and a real playlist download has not been verified**. Windows 桌面版已打包；網頁版尚未上線，也尚未完成實際清單下載驗證。
 
 ## 網頁版（開發中）
 
-`web/` 是「貼上一個播放清單，取得整批 ZIP」的網站原型。它包含網頁、Python 下載服務及 Dockerfile；需要有足夠磁碟空間、網路流量與可持續運行的主機。這份程式碼**尚未部署為公開網站，也尚未完成真實播放清單下載測試**。不要把 GitHub Pages 當作下載服務：純前端頁面無法完成影片抓取與打包。
+`web/` 是「貼上一個播放清單，取得整批 ZIP」的網站原型。它包含中英雙語網頁、Python 下載服務及 Dockerfile；需要有足夠磁碟空間、網路流量與可持續運行的主機。**尚未部署為公開網站，也尚未完成真實播放清單下載測試**。GitHub Pages 只能放靜態頁面，無法完成影片抓取與打包。
 
 本機開發：`pip install -r web/requirements.txt`，安裝 ffmpeg 後，在 `web/` 執行 `uvicorn server:app --reload`，開啟 `http://127.0.0.1:8000`。公開部署前須評估 8 GB 單次下載造成的儲存與流量成本，並增設使用者配額、防濫用、工作持久化及錯誤回報。
+
+English: install `web/requirements.txt` and ffmpeg, run `uvicorn server:app --reload` from `web/`, then visit `http://127.0.0.1:8000`. A public deployment requires adequate storage, bandwidth, quotas and abuse controls. Do not deploy this prototype to a shared production server as-is.
 
 ## Windows 桌面版（已打包，保留）
 
