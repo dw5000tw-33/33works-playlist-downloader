@@ -123,6 +123,9 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(403, {"detail": "未授權的本機請求"})
             return
         if self.path == "/api/folder":
+            if state["status"] == "running":
+                self.reply(409, {"detail": "下載期間無法切換儲存資料夾。"})
+                return
             import tkinter as tk
             from tkinter import filedialog
             root = tk.Tk()
@@ -136,6 +139,13 @@ class Handler(BaseHTTPRequestHandler):
                 with lock:
                     state["folder"] = choice
             self.reply(200, {"folder": state["folder"]})
+            return
+        if self.path == "/api/quit":
+            if state["status"] == "running":
+                self.reply(409, {"detail": "請等待清單下載完成後再結束工具。"})
+                return
+            self.reply(200, {"status": "closing"})
+            threading.Thread(target=self.server.shutdown, daemon=True).start()
             return
         if self.path == "/api/open-folder":
             folder = Path(state["folder"])
