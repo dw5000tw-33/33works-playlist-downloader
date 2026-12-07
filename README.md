@@ -27,6 +27,17 @@ One link, the whole video series. Run the tool on your own computer, open its bi
 
 面板現在會顯示 yt-dlp 回報的具體錯誤。若清單在瀏覽器能播放，先在專案資料夾開啟 PowerShell，執行 `py -3 -m pip install -U yt-dlp`，關閉並重新啟動 `py -3 local_app.py`。若仍失敗，請保留面板中的完整錯誤文字；在瀏覽器登入 YouTube 不代表 Python 工具能取得相同權限。
 
+### 清單讀到了，但顯示 `No module named 'imageio_ffmpeg'`
+
+這表示讀取清單已成功，下載影片所需的 FFmpeg 套件尚未安裝在**執行工具的 Python** 裡。請在解壓後、包含 `requirements.txt` 的專案資料夾開啟 PowerShell，執行：
+
+```powershell
+py -3 -m pip install -r requirements.txt
+py -3 local_app.py
+```
+
+請用上面的第二行啟動，不要同時以滑鼠雙擊另一個 Python 版本的 `.py`。若安裝時顯示找不到 `requirements.txt`，代表 PowerShell 目前不在專案資料夾。這個錯誤發生在下載前，不代表影片或播放清單本身無法下載。
+
 ## English instructions
 
 1. Install [Python 3](https://www.python.org/downloads/windows/) and enable **Add Python to PATH**.
@@ -37,6 +48,8 @@ One link, the whole video series. Run the tool on your own computer, open its bi
 The tool downloads to your own computer. A later run skips videos already recorded in `downloaded.txt`. Some videos may be unavailable due to access or format restrictions.
 
 If preview fails, read the detailed extractor error in the dashboard. Update yt-dlp with `py -3 -m pip install -U yt-dlp` in PowerShell, then restart `py -3 local_app.py`. Browser sign-in does not automatically grant access to the Python tool.
+
+If the playlist previews successfully but download says `No module named 'imageio_ffmpeg'`, open PowerShell in the extracted project folder containing `requirements.txt`. Run `py -3 -m pip install -r requirements.txt`, then launch with `py -3 local_app.py`. Use the same Python launcher for both commands; double-clicking the file may use another Python installation. This is a missing local dependency, not evidence that the playlist is unavailable.
 
 Recent playlists, save locations and dates are stored on your computer. The dashboard also offers feedback and optional support links; the tool remains free to use.
 
