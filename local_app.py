@@ -102,6 +102,13 @@ def do_download(url: str, folder: Path) -> None:
         with lock:
             state.update(status="done" if videos else "failed", downloaded=videos,
                          status_text=("下載完成" if code == 0 else "部分影片未能下載；已完成的檔案仍在資料夾") if videos else extraction_error(last_error))
+    except ModuleNotFoundError as exc:
+        module = exc.name or str(exc)
+        with lock:
+            state.update(status="failed", status_text=(
+                f"缺少必要套件 {module}。請在專案資料夾開啟 PowerShell，執行 "
+                "py -3 -m pip install -r requirements.txt，再用 py -3 local_app.py 重新啟動工具。"
+            ))
     except Exception as exc:
         with lock:
             state.update(status="failed", status_text=f"下載失敗：{str(exc)[:150]}")
