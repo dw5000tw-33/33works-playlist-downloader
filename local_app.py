@@ -28,6 +28,15 @@ def playlist_url(raw: str) -> str:
     return "https://www.youtube.com/playlist?list=" + ids[0]
 
 
+def extraction_error(output: str) -> str:
+    """Give the user the actual extractor failure instead of blaming the URL."""
+    lines = [line.strip() for line in output.splitlines() if line.strip()]
+    errors = [line for line in lines if "ERROR:" in line]
+    detail = (errors[-1] if errors else (lines[-1] if lines else "yt-dlp 沒有回傳原因"))[:350]
+    return ("讀取播放清單失敗：" + detail
+            + "\n若影片可在瀏覽器播放，請在專案資料夾執行 py -3 -m pip install -U yt-dlp 後重開工具。")
+
+
 DEFAULT_FOLDER = Path.home() / "Videos" / "33Works Playlists"
 DATA_DIR = (Path.home() / "AppData" / "Local" / "33WorksPlaylistDownloader") if sys.platform == "win32" else (Path.home() / ".local" / "share" / "33WorksPlaylistDownloader")
 DATA_FILE = DATA_DIR / "state.json"
@@ -62,7 +71,7 @@ def do_download(url: str, folder: Path) -> None:
         folder.mkdir(parents=True, exist_ok=True)
         import imageio_ffmpeg
         command = [sys.executable, "-m", "yt_dlp",
-            "--yes-playlist", "--ignore-errors", "--continue", "--no-overwrites", "--newline",
+            "--ignore-config", "--yes-playlist", "--ignore-errors", "--continue", "--no-overwrites", "--newline",
             "--download-archive", str(folder / "downloaded.txt"), "--write-info-json",
             "--restrict-filenames", "--windows-filenames",
             "--ffmpeg-location", imageio_ffmpeg.get_ffmpeg_exe(),
@@ -77,8 +86,11 @@ def do_download(url: str, folder: Path) -> None:
                                    text=True, encoding="utf-8", errors="replace",
                                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         assert process.stdout is not None
+        last_error = ""
         for line in process.stdout:
             line = line.strip()
+            if "ERROR:" in line:
+                last_error = line[:350]
             with lock:
                 state["last_line"] = line[:250]
                 if "Downloading item " in line:
@@ -89,7 +101,7 @@ def do_download(url: str, folder: Path) -> None:
         videos = sum(1 for p in folder.rglob("*") if p.suffix.lower() in {".mp4", ".mkv", ".webm"})
         with lock:
             state.update(status="done" if videos else "failed", downloaded=videos,
-                         status_text=("下載完成" if code == 0 else "部分影片未能下載；已完成的檔案仍在資料夾") if videos else "沒有成功下載影片，請檢查播放清單及下載訊息")
+                         status_text=("下載完成" if code == 0 else "部分影片未能下載；已完成的檔案仍在資料夾") if videos else extraction_error(last_error))
     except Exception as exc:
         with lock:
             state.update(status="failed", status_text=f"下載失敗：{str(exc)[:150]}")
@@ -174,13 +186,13 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("連結過長或內容為空。")
                 url = playlist_url(json.loads(self.rfile.read(length))["url"])
                 result = subprocess.run(
-                    [sys.executable, "-m", "yt_dlp", "--flat-playlist", "--playlist-end", "100",
+                    [sys.executable, "-m", "yt_dlp", "--ignore-config", "--flat-playlist", "--playlist-end", "100",
                      "--dump-single-json", "--no-warnings", url],
                     capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90,
                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                 )
                 if result.returncode:
-                    raise ValueError("無法讀取此播放清單，請確認影片為公開且網址正確。")
+                    raise ValueError(extraction_error(result.stderr))
                 info = json.loads(result.stdout)
                 preview_titles[url] = str(info.get("title") or "Playlist")[:180]
                 entries = [{"title": str(item.get("title") or item.get("id") or "Video")[:180],
