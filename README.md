@@ -4,6 +4,21 @@
 
 One link, the whole video series. Run the tool on your own computer, open its bilingual page in your browser, paste a YouTube playlist URL, and save videos locally.
 
+## 面板圖解｜Dashboard guide
+
+![33 Works 系列影片下載面板操作圖：標出貼網址、讀取清單、選擇資料夾、下載、進度與紀錄](docs/dashboard-guide.svg)
+
+| 圖上編號 | 中文操作 | English |
+| --- | --- | --- |
+| 1 | 貼上 YouTube 播放清單網址，需含 `list=`。影片網址有 `&list=` 也可以。 | Paste a YouTube playlist URL containing `list=`; a watch URL with `&list=` also works. |
+| 2 | 按「讀取清單」，先看左邊是否顯示正確的影片標題與數量。 | Select **Preview playlist** and check the titles and count on the left. |
+| 3 | 按「選擇資料夾」，指定影片存到電腦哪裡。 | Select **Choose folder** to pick a location on your computer. |
+| 4 | 按「下載整個系列」，開始下載清單中的影片。 | Select **Download the series** to start. |
+| 5 | 右側查看進度與錯誤訊息；下載完成後按「開啟資料夾」檢查影片。 | Check progress or errors on the right; use **Open folder** to inspect completed files. |
+| 6 | 「最近使用紀錄」可帶回之前用過的清單網址；同一清單重新執行會略過已下載的影片。 | **Recent activity** restores a previous playlist link; rerunning skips downloaded videos. |
+
+操作圖是面板示意，清單名稱、影片數與下載路徑會依你的使用情況不同。The diagram illustrates the controls; playlist title, count and save path vary by user.
+
 > **Project status / 專案狀態：** Python source is available. The local page and API have passed basic checks; **a real playlist download has not yet been verified**. Python 原始碼已提供，本機頁面與操作接口通過基本檢查；尚未完成實際播放清單下載驗證。
 
 ## Windows 使用方式
