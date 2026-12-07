@@ -23,6 +23,10 @@ One link, the whole video series. Run the tool on your own computer, open its bi
 
 這個頁面只在你的電腦啟動，不是公開網站；影片也直接儲存在你的電腦。`requirements.txt` 會安裝 yt-dlp 與所需的 FFmpeg 套件；首次安裝需要網路。請不要只下載單獨的 `.py`，操作頁面的 HTML 也必須一起保留。
 
+### 讀取清單失敗時
+
+面板現在會顯示 yt-dlp 回報的具體錯誤。若清單在瀏覽器能播放，先在專案資料夾開啟 PowerShell，執行 `py -3 -m pip install -U yt-dlp`，關閉並重新啟動 `py -3 local_app.py`。若仍失敗，請保留面板中的完整錯誤文字；在瀏覽器登入 YouTube 不代表 Python 工具能取得相同權限。
+
 ## English instructions
 
 1. Install [Python 3](https://www.python.org/downloads/windows/) and enable **Add Python to PATH**.
@@ -31,6 +35,8 @@ One link, the whole video series. Run the tool on your own computer, open its bi
 4. In the local dashboard, paste a playlist URL containing `list=`, select **Preview playlist**, choose a save folder, then select **Download the series**. The playlist stays visible beside the download progress. Use **Exit tool** when finished.
 
 The tool downloads to your own computer. A later run skips videos already recorded in `downloaded.txt`. Some videos may be unavailable due to access or format restrictions.
+
+If preview fails, read the detailed extractor error in the dashboard. Update yt-dlp with `py -3 -m pip install -U yt-dlp` in PowerShell, then restart `py -3 local_app.py`. Browser sign-in does not automatically grant access to the Python tool.
 
 Recent playlists, save locations and dates are stored on your computer. The dashboard also offers feedback and optional support links; the tool remains free to use.
 
