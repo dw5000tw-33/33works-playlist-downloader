@@ -66,20 +66,24 @@ def save_history() -> None:
     temporary.replace(DATA_FILE)
 
 
-def do_download(url: str, folder: Path) -> None:
+def do_download(url: str, folder: Path, media_format: str) -> None:
     try:
         folder.mkdir(parents=True, exist_ok=True)
         import imageio_ffmpeg
         command = [sys.executable, "-m", "yt_dlp",
             "--ignore-config", "--yes-playlist", "--ignore-errors", "--continue", "--no-overwrites", "--newline",
-            "--download-archive", str(folder / "downloaded.txt"), "--write-info-json",
+            "--download-archive", str(folder / ("downloaded-mp3.txt" if media_format == "mp3" else "downloaded.txt")), "--write-info-json",
             "--restrict-filenames", "--windows-filenames",
             "--ffmpeg-location", imageio_ffmpeg.get_ffmpeg_exe(),
             "-P", str(folder),
             "-o", "%(playlist_title|Playlist)s/%(playlist_index|0)03d_%(title).100s_[%(id)s].%(ext)s",
-            "-f", "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b",
-            "--merge-output-format", "mp4", url,
         ]
+        if media_format == "mp3":
+            command += ["-f", "bestaudio/best", "-x", "--audio-format", "mp3", "--audio-quality", "0"]
+        else:
+            command += ["-f", "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b",
+                        "--merge-output-format", "mp4"]
+        command.append(url)
         with lock:
             state.update(status_text="下載中", last_line="正在讀取播放清單…")
         process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -98,7 +102,8 @@ def do_download(url: str, folder: Path) -> None:
                     if match:
                         state["activity"], state["total"] = map(int, match.groups())
         code = process.wait()
-        videos = sum(1 for p in folder.rglob("*") if p.suffix.lower() in {".mp4", ".mkv", ".webm"})
+        extensions = {".mp3"} if media_format == "mp3" else {".mp4", ".mkv", ".webm"}
+        videos = sum(1 for p in folder.rglob("*") if p.suffix.lower() in extensions)
         with lock:
             state.update(status="done" if videos else "failed", downloaded=videos,
                          status_text=("下載完成" if code == 0 else "部分影片未能下載；已完成的檔案仍在資料夾") if videos else extraction_error(last_error))
@@ -234,19 +239,23 @@ class Handler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", "0"))
             if length > 4096 or length < 2:
                 raise ValueError("連結過長或內容為空。")
-            url = playlist_url(json.loads(self.rfile.read(length))["url"])
+            request = json.loads(self.rfile.read(length))
+            url = playlist_url(request["url"])
+            media_format = request.get("format", "mp4")
+            if media_format not in {"mp4", "mp3"}:
+                raise ValueError("請選擇 MP4 影片或 MP3 音樂格式。")
             with lock:
                 if state["status"] == "running":
                     self.reply(409, {"detail": "已有清單下載中，請等待完成。"})
                     return
                 folder = Path(state["folder"])
-                entry = {"title": preview_titles.get(url, "Playlist"), "url": url,
+                entry = {"title": preview_titles.get(url, "Playlist"), "url": url, "format": media_format,
                          "folder": str(folder), "date": datetime.now().strftime("%Y-%m-%d %H:%M")}
-                history[:] = [entry] + [item for item in history if item.get("url") != url][:19]
+                history[:] = [entry] + [item for item in history if (item.get("url"), item.get("format", "mp4")) != (url, media_format)][:19]
                 save_history()
-                state.update(status="running", status_text="準備下載", total=0,
+                state.update(status="running", format=media_format, status_text="準備下載", total=0,
                              activity=0, downloaded=0, last_line="")
-            threading.Thread(target=do_download, args=(url, folder), daemon=True).start()
+            threading.Thread(target=do_download, args=(url, folder, media_format), daemon=True).start()
             self.reply(200, {"status": "running"})
         except (ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
             self.reply(400, {"detail": str(exc)})
