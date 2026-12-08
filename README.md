@@ -6,16 +6,17 @@ One link, the whole video series. Run the tool on your own computer, open its bi
 
 ## 面板圖解｜Dashboard guide
 
-![33 Works 系列影片下載面板操作圖：標出貼網址、讀取清單、選擇資料夾、下載、進度與紀錄](docs/dashboard-guide.svg)
+![33 Works 系列影片下載面板操作圖：標出貼網址、讀取清單、選擇資料夾、MP4／MP3 格式、下載、進度與紀錄](docs/dashboard-guide.svg)
 
 | 圖上編號 | 中文操作 | English |
 | --- | --- | --- |
 | 1 | 貼上 YouTube 播放清單網址，需含 `list=`。影片網址有 `&list=` 也可以。 | Paste a YouTube playlist URL containing `list=`; a watch URL with `&list=` also works. |
 | 2 | 按「讀取清單」，先看左邊是否顯示正確的影片標題與數量。 | Select **Preview playlist** and check the titles and count on the left. |
 | 3 | 按「選擇資料夾」，指定影片存到電腦哪裡。 | Select **Choose folder** to pick a location on your computer. |
-| 4 | 選擇「影片 MP4」或「音樂 MP3」，再按「下載整個系列」。 | Choose **Video MP4** or **Audio MP3**, then select **Download the series**. |
-| 5 | 右側查看進度與錯誤訊息；下載完成後按「開啟資料夾」檢查影片。 | Check progress or errors on the right; use **Open folder** to inspect completed files. |
-| 6 | 「最近使用紀錄」可帶回之前用過的清單網址；同一清單重新執行會略過已下載的影片。 | **Recent activity** restores a previous playlist link; rerunning skips downloaded videos. |
+| 4 | 在「下載格式」選擇「影片 MP4」或「音樂 MP3」；預設為 MP4。 | Under **Download format**, choose **Video MP4** or **Audio MP3**; MP4 is the default. |
+| 5 | 按「下載整個系列」，開始下載選定格式。 | Select **Download the series** to start in the selected format. |
+| 6 | 右側查看進度與錯誤訊息；下載完成後按「開啟資料夾」檢查檔案。 | Check progress or errors on the right; use **Open folder** to inspect completed files. |
+| 7 | 「最近使用紀錄」可帶回清單網址與格式；同一格式重新執行會略過已下載項目。 | **Recent activity** restores the playlist link and format; rerunning the same format skips completed items. |
 
 操作圖是面板示意，清單名稱、影片數與下載路徑會依你的使用情況不同。The diagram illustrates the controls; playlist title, count and save path vary by user.
 
