@@ -13,7 +13,7 @@ One link, the whole video series. Run the tool on your own computer, open its bi
 | 1 | 貼上 YouTube 播放清單網址，需含 `list=`。影片網址有 `&list=` 也可以。 | Paste a YouTube playlist URL containing `list=`; a watch URL with `&list=` also works. |
 | 2 | 按「讀取清單」，先看左邊是否顯示正確的影片標題與數量。 | Select **Preview playlist** and check the titles and count on the left. |
 | 3 | 按「選擇資料夾」，指定影片存到電腦哪裡。 | Select **Choose folder** to pick a location on your computer. |
-| 4 | 按「下載整個系列」，開始下載清單中的影片。 | Select **Download the series** to start. |
+| 4 | 選擇「影片 MP4」或「音樂 MP3」，再按「下載整個系列」。 | Choose **Video MP4** or **Audio MP3**, then select **Download the series**. |
 | 5 | 右側查看進度與錯誤訊息；下載完成後按「開啟資料夾」檢查影片。 | Check progress or errors on the right; use **Open folder** to inspect completed files. |
 | 6 | 「最近使用紀錄」可帶回之前用過的清單網址；同一清單重新執行會略過已下載的影片。 | **Recent activity** restores a previous playlist link; rerunning skips downloaded videos. |
 
@@ -32,7 +32,9 @@ One link, the whole video series. Run the tool on your own computer, open its bi
    py -3 local_app.py
    ```
 
-4. 瀏覽器會開啟本機工作面板。貼上含 `list=` 的播放清單網址，按「讀取清單」預覽影片標題；選擇儲存資料夾後按「下載整個系列」。面板右側顯示進度，左側顯示清單，適合直接錄製操作示範。用完請點「結束工具」。下次執行相同清單會略過已下載影片。
+4. 瀏覽器會開啟本機工作面板。貼上含 `list=` 的播放清單網址，按「讀取清單」預覽影片標題；選擇儲存資料夾與 MP4／MP3 格式後按「下載整個系列」。面板右側顯示進度，左側顯示清單。用完請點「結束工具」。同一格式再次執行會略過已下載項目；MP4 與 MP3 的下載紀錄分開保存。
+
+MP3 會從影片音訊擷取並轉檔，並非改善原始音質。MP4 優先選擇 MP4 影片與 M4A 音訊；來源格式受限時，輸出可能不是 MP4，請檢查下載結果。
 
 面板會在這台電腦記住最近使用的播放清單、當時的儲存資料夾與日期；點選紀錄可帶回清單網址。紀錄保存在使用者電腦，不會上傳到 GitHub。面板下方提供免費使用說明、LINE 官方回饋入口與自由支持連結。
 
@@ -58,7 +60,9 @@ py -3 local_app.py
 1. Install [Python 3](https://www.python.org/downloads/windows/) and enable **Add Python to PATH**.
 2. Download this repository with **Code → Download ZIP**, then extract it. Keep `local_app.py` and `web/public/index.html` in their original locations.
 3. Open PowerShell in the extracted folder. Run `py -3 -m pip install -r requirements.txt`, then `py -3 local_app.py`.
-4. In the local dashboard, paste a playlist URL containing `list=`, select **Preview playlist**, choose a save folder, then select **Download the series**. The playlist stays visible beside the download progress. Use **Exit tool** when finished.
+4. In the local dashboard, paste a playlist URL containing `list=`, select **Preview playlist**, choose a save folder and **Video MP4** or **Audio MP3**, then select **Download the series**. The playlist stays visible beside the download progress. Use **Exit tool** when finished.
+
+MP3 extracts and converts the source audio; it cannot improve the source quality. MP4 and MP3 use separate download archives, so you can download the same playlist in both formats. MP4 output depends on the formats available from the source.
 
 The tool downloads to your own computer. A later run skips videos already recorded in `downloaded.txt`. Some videos may be unavailable due to access or format restrictions.
 
